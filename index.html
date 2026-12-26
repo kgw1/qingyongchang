@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轻松唱 · 把喜欢的歌，唱成自己的。｜iPhone 本机音准陪练</title>
+<meta name="description" content="轻松唱是一款在 iPhone 本机运行的唱歌陪练工具：测音域、按你的嗓子降调、跟着实时音高曲线逐句跟唱，整首唱完给音准、拍子、拖够、唱完四项报告。不用登录，录音不上传。免费体验 3 首，Pro ¥18 一次买断。">
+<meta name="keywords" content="轻松唱,练歌,学唱歌,测音域,音准练习,唱歌跑调,五音不全,跟唱,声乐,年会,KTV">
+<meta property="og:type" content="website">
+<meta property="og:title" content="轻松唱 · 把喜欢的歌，唱成自己的。">
+<meta property="og:description" content="测音域 · 逐句跟唱 · 练准。iPhone 本机处理，不用登录，录音不上传。免费体验 3 首。">
+<meta property="og:image" content="assets/og.jpg">
+<meta name="theme-color" content="#08080B">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<style>
+  :root{
+    --bg:#08080B; --surface:#14141A; --surface2:#1A1A21; --surface3:#1C1C24;
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+    --t1:#fff; --t2:rgba(255,255,255,.64); --t3:rgba(255,255,255,.4);
+    --mint:#35E0B0; --blue:#4C8DFF; --warn:#FFC24B; --bad:#FF8F84; --ink:#04231A;
+    --grad:linear-gradient(120deg,#35E0B0 0%,#4C8DFF 100%);
+    --grad-h:linear-gradient(90deg,#35E0B0 0%,#4C8DFF 100%);
+    --serif:"Songti SC","STSong","Noto Serif SC",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    --max:1120px; --radius:24px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--t1);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.65;font-size:16px}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  .grad-text{background:var(--grad-h);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* nav */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(8,8,11,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:.02em}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .nav-links{display:flex;gap:26px;margin-left:8px;font-size:14px;color:var(--t2)}
+  .nav-links a:hover{color:#fff}
+  .nav-cta{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border-radius:999px;background:var(--grad);color:var(--ink);font-weight:650;font-size:14px;box-shadow:0 8px 24px rgba(53,224,176,.18)}
+  .nav-cta:hover{filter:brightness(1.06)}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;padding:84px 0 72px}
+  .hero::before{content:"";position:absolute;top:-260px;right:-160px;width:760px;height:760px;background:radial-gradient(circle,rgba(53,224,176,.20),rgba(53,224,176,0) 62%);pointer-events:none}
+  .hero::after{content:"";position:absolute;bottom:-320px;left:-220px;width:760px;height:760px;background:radial-gradient(circle,rgba(76,141,255,.18),rgba(76,141,255,0) 62%);pointer-events:none}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:999px;border:1px solid rgba(53,224,176,.32);background:rgba(53,224,176,.07);color:var(--mint);font-size:13px;font-weight:600;letter-spacing:.02em}
+  h1{font-family:var(--serif);font-weight:900;font-size:clamp(42px,5.4vw,68px);line-height:1.14;margin:26px 0 0;letter-spacing:.01em}
+  .lede{margin:22px 0 0;font-size:17px;line-height:1.85;color:var(--t2);max-width:34em}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:32px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 26px;border-radius:16px;font-size:17px;font-weight:650;transition:transform .15s ease, filter .15s ease}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn-primary{background:var(--grad);color:var(--ink);box-shadow:0 14px 36px rgba(53,224,176,.22)}
+  .btn-ghost{border:1px solid var(--line2);color:#fff;background:rgba(255,255,255,.02);font-weight:550;font-size:15px;height:56px;padding:0 22px}
+  .btn svg{width:20px;height:20px}
+  .hero-note{margin-top:14px;font-size:13px;color:var(--t3)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--line);font-size:12.5px;color:var(--t2)}
+  .chip b{color:#fff;font-weight:600}
+
+  /* hero posters */
+  .posters{position:relative;height:600px}
+  .poster-card{position:absolute;width:270px;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px var(--line);background:var(--surface)}
+  .poster-card img{width:100%;height:auto}
+  .p1{right:8%;top:0;transform:rotate(3.2deg);z-index:2}
+  .p2{left:0;top:64px;transform:rotate(-4deg);z-index:1;width:248px;opacity:.96}
+  .poster-glow{position:absolute;inset:8% 12% 10% 12%;background:radial-gradient(circle at 55% 40%,rgba(53,224,176,.25),rgba(76,141,255,.12) 45%,transparent 70%);filter:blur(40px);z-index:0}
+
+  /* strip */
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
+  .strip .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0 24px}
+  .stat{padding:26px 18px;border-left:1px solid var(--line)}
+  .stat:first-child{border-left:none;padding-left:4px}
+  .stat .n{font-size:26px;font-weight:700;letter-spacing:.01em}
+  .stat .l{font-size:13px;color:var(--t2);margin-top:2px}
+
+  /* sections */
+  section.block{padding:96px 0 0}
+  .kicker{font-size:13px;font-weight:650;letter-spacing:.14em;color:var(--mint);text-transform:uppercase}
+  h2{font-size:clamp(28px,3.4vw,42px);font-weight:700;line-height:1.25;margin:14px 0 0;letter-spacing:.01em}
+  .sub{margin:16px 0 0;color:var(--t2);font-size:16.5px;line-height:1.85;max-width:44em}
+  .sec-head{margin-bottom:40px;max-width:760px}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .step{position:relative;padding:24px 20px 24px;border-radius:20px;background:var(--surface);border:1px solid var(--line);min-height:230px;display:flex;flex-direction:column}
+  .step .no{font-size:12px;font-weight:650;color:var(--mint);letter-spacing:.12em}
+  .step h3{margin:14px 0 0;font-size:18px;font-weight:650;line-height:1.35}
+  .step p{margin:9px 0 0;font-size:13.5px;line-height:1.75;color:var(--t2)}
+  .step .tag{margin-top:auto;padding-top:16px;font-size:12px;color:var(--t3)}
+
+  /* shots */
+  .shots{display:flex;gap:18px;overflow-x:auto;padding:6px 4px 22px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .shots::-webkit-scrollbar{height:8px}
+  .shots::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px}
+  .shot{flex:0 0 auto;width:264px;scroll-snap-align:start}
+  .shot img{width:264px;border-radius:28px;border:1px solid var(--line2);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .shot .cap{margin-top:12px;padding:0 6px}
+  .shot .cap b{display:block;font-size:14.5px;font-weight:600}
+  .shot .cap span{display:block;font-size:12.5px;color:var(--t2);margin-top:2px;line-height:1.6}
+
+  /* who */
+  .who{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .who-item{padding:22px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+  .who-item .t{font-size:16.5px;font-weight:650}
+  .who-item .d{font-size:13.5px;color:var(--t2);margin-top:6px;line-height:1.75}
+
+  /* privacy */
+  .privacy{margin-top:96px;padding:0}
+  .privacy-card{position:relative;overflow:hidden;border-radius:32px;background:linear-gradient(160deg,#10141A 0%,#0C0D12 60%,#0B1118 100%);border:1px solid var(--line);padding:52px 48px}
+  .privacy-card::before{content:"";position:absolute;top:-120px;right:-80px;width:420px;height:420px;background:radial-gradient(circle,rgba(53,224,176,.16),transparent 65%)}
+  .privacy-card blockquote{margin:18px 0 0;font-family:var(--serif);font-weight:700;font-size:clamp(24px,2.6vw,34px);line-height:1.4;max-width:20em}
+  .priv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+  .priv{padding:18px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+  .priv b{display:block;font-size:14.5px;font-weight:650}
+  .priv span{display:block;font-size:12.5px;color:var(--t2);margin-top:5px;line-height:1.7}
+  .privacy-foot{margin-top:24px;font-size:12.5px;color:var(--t3);line-height:1.8}
+
+  /* pricing */
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:860px}
+  .plan{padding:32px;border-radius:24px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column}
+  .plan.pro{background:linear-gradient(170deg,#121B1A 0%,#14141A 55%);border-color:rgba(53,224,176,.3)}
+  .plan .name{font-size:15px;font-weight:600;color:var(--t2)}
+  .plan.pro .name{color:var(--mint)}
+  .plan .price{font-size:44px;font-weight:750;letter-spacing:.01em;margin-top:10px;line-height:1.1}
+  .plan .price small{font-size:14px;font-weight:500;color:var(--t3);margin-left:6px;letter-spacing:0}
+  .plan .desc{font-size:13.5px;color:var(--t2);margin-top:8px;min-height:44px}
+  .plan ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--t1)}
+  .plan li{display:flex;gap:10px;align-items:flex-start;line-height:1.6}
+  .plan li svg{flex:0 0 16px;width:16px;height:16px;margin-top:4px;color:var(--mint)}
+  .plan .btn{margin-top:26px;height:50px;font-size:15.5px;border-radius:14px}
+  .plan .foot{margin-top:12px;font-size:12px;color:var(--t3);line-height:1.7}
+
+  /* faq */
+  .faq{max-width:820px;border-top:1px solid var(--line)}
+  details{border-bottom:1px solid var(--line)}
+  summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 2px;font-size:16.5px;font-weight:600}
+  summary::-webkit-details-marker{display:none}
+  summary .plus{flex:0 0 20px;width:20px;height:20px;position:relative;opacity:.5}
+  summary .plus::before,summary .plus::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:#fff;transform:translate(-50%,-50%);transition:transform .2s ease}
+  summary .plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+  details[open] summary .plus::after{transform:translate(-50%,-50%) rotate(0deg)}
+  details .a{padding:0 2px 22px;color:var(--t2);font-size:14.5px;line-height:1.85;max-width:46em}
+  details .a p{margin:0 0 10px}
+  details .a p:last-child{margin-bottom:0}
+
+  /* contact */
+  .contact{margin-top:96px;padding:44px 48px;border-radius:28px;background:var(--surface);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:24px;justify-content:space-between}
+  .contact h2{font-size:26px;margin:0}
+  .contact p{margin:8px 0 0;color:var(--t2);font-size:14px;line-height:1.8}
+  .contact .links{display:flex;flex-wrap:wrap;gap:10px}
+  .pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);font-size:14px;color:#fff;background:rgba(255,255,255,.02)}
+  .pill:hover{border-color:rgba(53,224,176,.5)}
+
+  footer{margin-top:80px;border-top:1px solid var(--line);padding:34px 0 46px;color:var(--t3);font-size:12.5px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:18px}
+  footer a:hover{color:#fff}
+
+  /* press */
+  .press-hero{padding:64px 0 0}
+  .press-hero h1{font-size:clamp(34px,4vw,48px);margin-top:14px}
+  .box{padding:28px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+  .box h3{margin:0 0 10px;font-size:17px;font-weight:650}
+  .box p{margin:0 0 10px;color:var(--t2);font-size:14.5px;line-height:1.85}
+  .box p:last-child{margin-bottom:0}
+  .facts{width:100%;border-collapse:collapse;font-size:14px}
+  .facts td{padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7}
+  .facts tr:last-child td{border-bottom:none}
+  .facts td:first-child{width:120px;color:var(--t3)}
+  .asset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .asset{padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+  .asset img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .asset span{font-size:12.5px;color:var(--t2)}
+  .asset a{font-size:13px;color:var(--mint);font-weight:600}
+
+  @media (max-width:980px){
+    .hero .wrap{grid-template-columns:1fr}
+    .posters{height:520px;max-width:420px;margin:8px auto 0;width:100%}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .who{grid-template-columns:1fr 1fr}
+    .priv-grid{grid-template-columns:1fr 1fr}
+    .nav-links{display:none}
+    .asset-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .hero{padding:56px 0 52px}
+    .strip .wrap{grid-template-columns:1fr 1fr}
+    .stat{padding:18px 10px;border-left:none}
+    .stat:nth-child(even){border-left:1px solid var(--line);padding-left:18px}
+    .steps{grid-template-columns:1fr}
+    .who,.plans{grid-template-columns:1fr}
+    .priv-grid{grid-template-columns:1fr}
+    .privacy-card{padding:34px 22px;border-radius:24px}
+    .contact{padding:28px 22px;border-radius:22px}
+    section.block{padding:68px 0 0}
+    .posters{height:470px;max-width:100%;margin-top:10px}
+    .p1{width:214px;right:5%;top:6px}
+    .p2{width:186px;left:6%;top:96px}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/icon-192.png" alt="轻松唱图标">轻松唱</a>
+    <nav class="nav-links">
+      <a href="#how">怎么练</a>
+      <a href="#shots">界面</a>
+      <a href="#privacy">隐私</a>
+      <a href="#price">价格</a>
+      <a href="#faq">常见问题</a>
+      <a href="press.html">媒体资料</a>
+    </nav>
+    <a class="nav-cta" href="https://apps.apple.com/app/id6840520273" target="_blank" rel="noopener">App Store 下载</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">iPhone 本机音准陪练 · 免费体验 3 首</span>
+        <h1>把喜欢的歌，<br><span class="grad-text">唱成自己的。</span></h1>
+        <p class="lede">在 iPhone 本机把歌的人声和伴奏分开，先测音域、把整首歌移到你唱得上去的高度，再跟着实时音高曲线一句一句练。整首唱完，报告直接告诉你哪一句低了多少。</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://apps.apple.com/app/id6840520273" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.4 12.7c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.8 1.1 9 .7 1.1 1.6 2.3 2.8 2.2 1.1 0 1.5-.7 2.9-.7s1.7.7 2.9.7c1.2 0 2-1.1 2.7-2.2.9-1.2 1.2-2.5 1.3-2.6-.1 0-2.4-1-2.4-3.5zM14.3 5.8c.6-.8 1-1.8.9-2.8-.9 0-2 .6-2.6 1.4-.6.6-1 1.7-.9 2.7 1 .1 2-.5 2.6-1.3z" fill="currentColor"/></svg>
+            App Store 下载
+          </a>
+          <a class="btn btn-ghost" href="#how">先看看怎么练</a>
+        </div>
+        <p class="hero-note">iPhone · iOS 17 及以上 · 简体中文 · 170.9 MB</p>
+        <div class="chips">
+          <span class="chip">不用登录</span>
+          <span class="chip">录音<b>不上传</b></span>
+          <span class="chip">Pro <b>¥18</b> 一次买断</span>
+          <span class="chip">无订阅 · 无广告</span>
+        </div>
+      </div>
+      <div class="posters" aria-hidden="true">
+        <div class="poster-glow"></div>
+        <div class="poster-card p2"><img src="assets/poster-report.jpg" alt=""></div>
+        <div class="poster-card p1"><img src="assets/poster-range.jpg" alt=""></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip">
+    <div class="wrap">
+      <div class="stat"><div class="n">1 分钟</div><div class="l">3 段滑音测出你的音域</div></div>
+      <div class="stat"><div class="n">逐句</div><div class="l">一次只练一句，先听后唱</div></div>
+      <div class="stat"><div class="n">4 项</div><div class="l">音准 · 拍子 · 拖够 · 唱完</div></div>
+      <div class="stat"><div class="n">¥0</div><div class="l">免费完整练 3 首 + 示例曲</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">HOW IT WORKS</div>
+        <h2>一首歌，从「唱不上去」到「能唱」。</h2>
+        <p class="sub">不是 KTV 娱乐打分，也不只是给一条曲线。它会按你的音域把歌定到合适的高度，再陪你把每一句练到稳。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="no">01</div>
+          <h3>导入你自己的歌</h3>
+          <p>从文件选 m4a / mp3 / wav / flac；从相册选自己录的屏幕视频，或直接用麦克风外录。首次分析约 1–3 分钟。</p>
+          <div class="tag">只导入你有权使用的内容</div>
+        </div>
+        <div class="step">
+          <div class="no">02</div>
+          <h3>测音域，找到你的高度</h3>
+          <p>哼一声找舒服的音，再沿半音梯向下、向上各走一趟。结果页把「你的音域 / 这首歌原调 / 降 N 个半音」画在同一根轴上。</p>
+          <div class="tag">真声与含头声分别给出</div>
+        </div>
+        <div class="step">
+          <div class="no">03</div>
+          <h3>分轨，逐句跟唱</h3>
+          <p>人声与伴奏在本机分开。一次只练一句：先听原唱，再跟唱；实时音高曲线和方向提示告诉你哪个字偏高、哪个字偏低。</p>
+          <div class="tag">原唱 / 伴奏音量可单独调</div>
+        </div>
+        <div class="step">
+          <div class="no">04</div>
+          <h3>整首一遍，开口不慌</h3>
+          <p>原唱跟练、伴奏跟练、实战练习任选；开口前 4 拍预备，0.7× / 0.85× / 1× 速度可调。</p>
+          <div class="tag">KTV 麦克风交给你之前先走一遍</div>
+        </div>
+        <div class="step">
+          <div class="no">05</div>
+          <h3>看报告，练薄弱句</h3>
+          <p>音准、拍子、拖够、唱完四项分数，落到具体的「第几句、什么问题」。每一遍的人声曲线按句保存，随时回看。</p>
+          <div class="tag">待练句可一键单独再练</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="shots">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">SCREENS</div>
+        <h2>界面长什么样。</h2>
+        <p class="sub">全部是 iPhone 实机界面，没有 PS 的评分，也没有编出来的歌——示例曲《晨光》是本机合成的 40 秒原创旋律。</p>
+      </div>
+      <div class="shots">
+        <div class="shot"><img src="assets/shot-home.jpg" alt="轻松唱首页"><div class="cap"><b>首页</b><span>今日练习、基础练习、我的歌</span></div></div>
+        <div class="shot"><img src="assets/shot-song.jpg" alt="歌曲页"><div class="cap"><b>歌曲页</b><span>五个练法、音域、升降调、歌词时间</span></div></div>
+        <div class="shot"><img src="assets/shot-sing.jpg" alt="实时跟唱"><div class="cap"><b>实时跟唱</b><span>音高曲线 + 音符路 + 偏高偏低提示</span></div></div>
+        <div class="shot"><img src="assets/shot-report.jpg" alt="本次报告"><div class="cap"><b>本次报告</b><span>音准 / 拍子 / 拖够 / 唱完，待练句</span></div></div>
+        <div class="shot"><img src="assets/shot-range.jpg" alt="试音结果"><div class="cap"><b>试音结果</b><span>音域对照原调，建议降几个半音</span></div></div>
+        <div class="shot"><img src="assets/shot-songs.jpg" alt="歌曲库"><div class="cap"><b>歌曲库</b><span>免费 3 首额度，进度一目了然</span></div></div>
+        <div class="shot"><img src="assets/shot-me.jpg" alt="我的"><div class="cap"><b>我的</b><span>近 7 次音准曲线、时长与遍数</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">WHO IT'S FOR</div>
+        <h2>什么时候用得上。</h2>
+      </div>
+      <div class="who">
+        <div class="who-item"><div class="t">年会上台、婚礼要唱</div><div class="d">提前一周把一首歌定好调、拆成句，每天练 10 分钟，上台前知道每一句的底细。</div></div>
+        <div class="who-item"><div class="t">KTV 一开口就慌</div><div class="d">先找到自己唱得舒服的调，再谈唱得好不好听。降几个半音不丢人，唱不上去才尴尬。</div></div>
+        <div class="who-item"><div class="t">零基础、五音不全</div><div class="d">不考你、不评判你。先听原唱再跟唱，音高曲线会告诉你目标在哪、你偏了多少。</div></div>
+        <div class="who-item"><div class="t">艺考 / 声乐学生</div><div class="d">音准、拍子、换气、声量四项基础练习，示范音 + 4 拍预备，每天 10 分钟。</div></div>
+        <div class="who-item"><div class="t">想认真练一首新歌</div><div class="d">不依赖曲库，你有权使用的音频、录屏都可以导入；歌词可以粘贴或从录屏画面识别成草稿。</div></div>
+        <div class="who-item"><div class="t">翻唱 / 短视频创作者</div><div class="d">逐句看哪句低半音，整首一遍看音准、拍子、拖够、唱完，录音前先把歌唱稳。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="privacy" id="privacy">
+    <div class="wrap">
+      <div class="privacy-card">
+        <div class="kicker">PRIVACY BY DESIGN</div>
+        <blockquote>没有服务器，<br>所以你的录音不会离开这台手机。</blockquote>
+        <div class="priv-grid">
+          <div class="priv"><b>不用登录</b><span>打开就能用，没有账号，也没有云端记录。</span></div>
+          <div class="priv"><b>音频不上传</b><span>分离、分析、评分全部在 iPhone 本机完成。</span></div>
+          <div class="priv"><b>没有第三方 SDK</b><span>没有广告、统计或跨 App 追踪；App 隐私标签为「数据未收集」。</span></div>
+          <div class="priv"><b>删除即清空</b><span>删歌即删对应音频与分析；卸载 App 全部清空。</span></div>
+        </div>
+        <div class="privacy-foot">说明：应用本身不依赖网络运行；内购与恢复购买由 App Store 处理，这是唯一需要联网的环节。详见 <a href="https://kgw1.github.io/huichang-legal/privacy.html" style="color:rgba(255,255,255,.7);text-decoration:underline;text-underline-offset:3px">隐私政策</a>。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="price">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">PRICING</div>
+        <h2>先免费练 3 首，觉得有用再买断。</h2>
+        <p class="sub">没有订阅，没有广告，没有「连续包月」。一次买断，后续版本的新功能也包含在内。</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <div class="name">免费版</div>
+          <div class="price">¥0</div>
+          <div class="desc">先完整体验，再决定要不要解锁。</div>
+          <ul>
+            <li><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>完整分析 3 首歌</li>
+            <li><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>约 40 秒示例曲《晨光》，不占额度</li>
+            <li><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>跟唱、逐句训练、报告、试音全部可用</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://apps.apple.com/app/id6840520273" target="_blank" rel="noopener">免费下载</a>
+          <div class="foot">删除歌曲不返还次数；重装 App 会重置额度。</div>
+        </div>
+        <div class="plan pro">
+          <div class="name">轻松唱 Pro · 终身解锁</div>
+          <div class="price">¥18<small>一次买断</small></div>
+          <div class="desc">一杯奶茶的钱，换一首歌练到能唱。</div>
+          <ul>
+            <li><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>歌曲不限量</li>
+            <li><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>全部练习功能与报告不限次数</li>
+            <li><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>后续版本新功能包含在内</li>
+            <li><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>无订阅、无广告</li>
+          </ul>
+          <a class="btn btn-primary" href="https://apps.apple.com/app/id6840520273" target="_blank" rel="noopener">在 App Store 查看</a>
+          <div class="foot">价格为 App Store 中国区显示价；其他地区以商店为准。已购买可在「设置 → 恢复购买」找回。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FAQ</div>
+        <h2>你可能想问的。</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>有曲库吗？我要唱的歌去哪找？<i class="plus"></i></summary>
+          <div class="a"><p>没有曲库。轻松唱不提供、不下载、不传播任何歌曲或歌词——你把自己有权使用的音频（m4a / mp3 / wav / flac）导入进来，或者把你自己用系统录屏录下的视频从相册导入，App 只负责在手机里把它拆开、分析、陪你练。</p><p>手头没有合适音频也可以先用示例曲《晨光》走一遍完整流程，约 40 秒，不占免费额度。</p></div>
+        </details>
+        <details>
+          <summary>要联网吗？我的录音会被上传吗？<i class="plus"></i></summary>
+          <div class="a"><p>分析、评分、记录都在 iPhone 本机完成，不需要网络，也不会上传。唯一需要联网的环节是内购与恢复购买，由 App Store 处理。</p><p>App 不收集数据，没有第三方统计、广告或崩溃收集 SDK。</p></div>
+        </details>
+        <details>
+          <summary>第一次用，从哪开始？<i class="plus"></i></summary>
+          <div class="a"><p>打开 App → 首页或「歌曲」页点「先试试示例曲」→ 进入歌曲页点「开始练」。想先知道自己能唱多高，可以在歌曲页找到「音域」；测完会给出这首歌该降几个半音。</p></div>
+        </details>
+        <details>
+          <summary>测音域准吗？大概要多久？<i class="plus"></i></summary>
+          <div class="a"><p>大约 1 分钟：先哼一声找到舒服的音，然后沿半音一档一档向下走，再向上走。结果分「真声」和「含头声、假声可达」两个上界，并和这首歌的原调画在同一根轴上对照。</p><p>结果由算法根据麦克风拾到的音高估计，会受环境和音量影响，仅供练习参考，不构成专业声乐或医疗建议。</p></div>
+        </details>
+        <details>
+          <summary>支持安卓 / iPad / Mac 吗？<i class="plus"></i></summary>
+          <div class="a"><p>目前只有 iPhone 版，需要 iOS 17 或更高版本，界面为简体中文。没有安卓版，也没有 iPad 专版。</p></div>
+        </details>
+        <details>
+          <summary>免费版能用到什么程度？<i class="plus"></i></summary>
+          <div class="a"><p>免费可以完整分析 3 首歌，并解锁这 3 首歌的全部练习和报告；示例曲不占额度。觉得有用，再考虑 ¥18 的「轻松唱 Pro · 终身解锁」，解锁后歌曲不限量。</p></div>
+        </details>
+        <details>
+          <summary>换手机了，购买还在吗？<i class="plus"></i></summary>
+          <div class="a"><p>内购绑定你的 Apple ID。在新手机上打开「设置 → 恢复购买」，或在付费墙点「恢复购买」即可找回。练习记录只存在本机，不会跨设备同步。</p></div>
+        </details>
+        <details>
+          <summary>为什么我的歌练不了？<i class="plus"></i></summary>
+          <div class="a"><p>目前导入的是纯音频，或从相册选择你自己录的屏。如果音频里人声很弱、或有很响的纯音乐前奏，个别句子的时间或音高可能估得不准；你可以在歌曲页的「歌词」和「歌词时间」里手动改，或者在报告里点「这句没问题」标记误判。</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <h2>媒体、博主或合作</h2>
+          <p>需要产品截图、海报、品牌口径或采访，资料都在媒体包里；其他事情可以直接写信。</p>
+        </div>
+        <div class="links">
+          <a class="pill" href="press.html">媒体资料包</a>
+          <a class="pill" href="mailto:wangkg.dev@icloud.com">wangkg.dev@icloud.com</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 轻松唱</div>
+    <nav>
+      <a href="https://apps.apple.com/app/id6840520273" target="_blank" rel="noopener">App Store</a>
+      <a href="press.html">媒体资料</a>
+      <a href="https://kgw1.github.io/huichang-legal/privacy.html">隐私政策</a>
+      <a href="https://kgw1.github.io/huichang-legal/terms.html">用户协议</a>
+      <a href="https://kgw1.github.io/huichang-legal/support.html">技术支持</a>
+    </nav>
+  </div>
+</footer>
+
+
+</body>
+</html>
